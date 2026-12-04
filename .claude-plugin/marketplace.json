@@ -1,0 +1,19 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "tech-seo",
+  "owner": {
+    "name": "tech-seo"
+  },
+  "metadata": {
+    "description": "Technical and content SEO toolkit: single-page analysis, cannibalization detection, bulk content audits, checklist technical site audit."
+  },
+  "plugins": [
+    {
+      "name": "tech-seo",
+      "source": "./",
+      "description": "Deep single-page SEO analysis, keyword cannibalization and duplicate-page detection across a URL list, bulk content-quality audits with CSV output, and a checklist-driven technical site audit.",
+      "category": "marketing",
+      "keywords": ["seo", "technical-seo", "technical-audit", "cannibalization", "content-audit"]
+    }
+  ]
+}

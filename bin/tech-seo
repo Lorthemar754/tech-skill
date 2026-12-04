@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Stable entry point for bundled Python tools. The launcher uses only shell
+# built-ins until a usable Python 3 interpreter has been identified.
+launcher_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+runtime="${launcher_dir}/../scripts/runtime.py"
+
+if [[ ! -f "${runtime}" ]]; then
+    echo "Tech SEO runtime is missing. Reinstall Tech SEO." >&2
+    exit 2
+fi
+
+# `tech-seo publish <file.html> [options]` sends a finished report to the
+# team's HTML Share server. The publisher is NOT bundled: it is the shared
+# get-html-report skill (get-html-report), one copy for every
+# tool. Override its location with HTML_REPORT_PUBLISHER. Needs Node.js 18+.
+# Credentials: environment, else the nearest .env above the working directory
+# (e.g. a parent workspace .env), else this plugin's .env.
+if [[ "${1:-}" == "publish" ]]; then
+    shift
+    publisher="${HTML_REPORT_PUBLISHER:-${HOME}/.claude/skills/get-html-report/bin/publish-report.mjs}"
+    if ! command -v node >/dev/null 2>&1; then
+        echo "tech-seo publish requires Node.js 18 or newer." >&2
+        exit 2
+    fi
+    if [[ ! -f "${publisher}" ]]; then
+        echo "get-html-report is not installed (${publisher})." >&2
+        echo "Install the shared skill: the get-html-report skill (its INSTALL.md)" >&2
+        echo "or set HTML_REPORT_PUBLISHER to its bin/publish-report.mjs." >&2
+        exit 2
+    fi
+    plugin_env="${launcher_dir}/../.env"
+    has_env_file=0
+    for a in "$@"; do [[ "$a" == "--env-file" ]] && has_env_file=1; done
+    if [[ -z "${HTML_REPORT_TOKEN:-}" && "${has_env_file}" == 0 && -f "${plugin_env}" ]]; then
+        # Nearest .env above cwd wins (parent workspace); the plugin .env is the last fallback.
+        dir="$(pwd -P)"; found=""
+        while [[ -n "$dir" ]]; do
+            if [[ -f "$dir/.env" ]] && grep -q '^[[:space:]]*HTML_REPORT_TOKEN[[:space:]]*=[[:space:]]*[^[:space:]]' "$dir/.env"; then found="$dir/.env"; break; fi
+            [[ "$dir" == "/" ]] && break
+            dir="$(dirname "$dir")"
+        done
+        if [[ -z "$found" ]]; then set -- "$@" --env-file "${plugin_env}"; fi
+    fi
+    exec node "${publisher}" "$@"
+fi
+
+# An override is an executable path, not a shell command. Keeping it as one
+# array element prevents command injection and supports paths containing spaces.
+if [[ -n "${TECH_SEO_PYTHON:-}" ]]; then
+    if "${TECH_SEO_PYTHON}" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
+        exec "${TECH_SEO_PYTHON}" "${runtime}" "$@"
+    fi
+    echo "TECH_SEO_PYTHON is not a usable Python 3.10+ executable." >&2
+    exit 2
+fi
+
+if command -v py >/dev/null 2>&1 && py -3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
+    exec py -3 "${runtime}" "$@"
+fi
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
+    exec python3 "${runtime}" "$@"
+fi
+if command -v python >/dev/null 2>&1 && python -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
+    exec python "${runtime}" "$@"
+fi
+
+echo "Tech SEO requires Python 3.10 or newer. Tried TECH_SEO_PYTHON, py -3, python3, and python." >&2
+exit 2

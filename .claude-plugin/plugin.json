@@ -1,0 +1,18 @@
+{
+  "name": "tech-seo",
+  "version": "0.1.0",
+  "description": "Technical and content SEO toolkit for Claude Code: deep single-page analysis, keyword cannibalization and duplicate-page detection across a URL list, bulk content-quality audits with CSV output, and a checklist-driven technical site audit. SSRF-safe fetching, SPA-aware rendering, editorial-copy extraction.",
+  "license": "MIT",
+  "keywords": [
+    "seo",
+    "technical-seo",
+    "technical-audit",
+    "on-page-seo",
+    "content-quality",
+    "cannibalization",
+    "duplicate-detection",
+    "bulk-content-audit",
+    "schema-markup",
+    "e-e-a-t"
+  ]
+}

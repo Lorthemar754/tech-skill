@@ -1,0 +1,46 @@
+# Managed runtime (source-checkout mode keeps it in the repo root)
+.venv/
+.venv.*
+ms-playwright/
+runtime-state.json
+.runtime-state.next
+.setup.lock
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Analysis output
+.tech-seo-cache/
+corpus.json
+dupes.json
+content-audit.json
+content-report.csv
+comments.json
+page.json
+page.html
+report-*.html
+
+# Secrets
+.env
+
+# Local data and backups: never publish
+.env.*
+!.env.example
+gsc_raw.json
+gsc*.json
+work-legas/
+shots/
+screenshots/
+*.png
+*.webp
+audit*.json
+explore-*/
+explore-*.json
+.DS_Store
+.claude/
+
+# The report template is source, not output
+!skills/tech-seo-report/references/report-template.html

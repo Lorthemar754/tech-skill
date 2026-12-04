@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{DOC_TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1F4; --surface:#FFFFFF; --ink:#1C2530; --muted:#5B6875; --line:#D6DCE2; --zebra:#F7F9FA;
+  --signal:#F2B705; --link:#1F5FA8;
+  --ok:#2E7D4F;   --ok-bg:#E4F2EA;
+  --err:#C62E2E;  --err-bg:#FBE6E6;
+  --warn:#A8690F; --warn-bg:#FDF1DC;
+  --info:#2F6FB0; --info-bg:#E3EDF8;
+  --man:#6B4FA0;  --man-bg:#EEE8F7;
+  --skip:#6F7780; --skip-bg:#ECEEF0;
+  --code-bg:#E6EAEE;
+  --sans:"Golos Text", "Segoe UI", Roboto, Arial, sans-serif;
+  --display:"Unbounded", "Golos Text", "Segoe UI", Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#12181F; --surface:#1A222B; --ink:#E4E9EE; --muted:#95A1AD; --line:#2C3743; --zebra:#1E2731;
+    --link:#7DB3F0; --code-bg:#243040;
+    --ok:#6FCB94; --ok-bg:#1D3327; --err:#F07F7F; --err-bg:#3A2020; --warn:#E9B45C; --warn-bg:#3A2E18;
+    --info:#7FB2EA; --info-bg:#1C2B3D; --man:#B9A0E6; --man-bg:#2A2340; --skip:#A1A9B2; --skip-bg:#262E37;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#12181F; --surface:#1A222B; --ink:#E4E9EE; --muted:#95A1AD; --line:#2C3743; --zebra:#1E2731;
+  --link:#7DB3F0; --code-bg:#243040;
+  --ok:#6FCB94; --ok-bg:#1D3327; --err:#F07F7F; --err-bg:#3A2020; --warn:#E9B45C; --warn-bg:#3A2E18;
+  --info:#7FB2EA; --info-bg:#1C2B3D; --man:#B9A0E6; --man-bg:#2A2340; --skip:#A1A9B2; --skip-bg:#262E37;
+}
+*,*::before,*::after{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:400 16px/1.6 var(--sans);font-feature-settings:"tnum" 0;
+}
+.report{max-width:1440px;margin:0 auto;padding:clamp(20px,4vw,56px) clamp(16px,4vw,40px) 80px}
+
+/* ---------- Header ---------- */
+h1{
+  font:700 clamp(28px,4.6vw,48px)/1.08 var(--display);letter-spacing:-.02em;
+  margin:0 0 20px;padding:0 0 0 22px;border-left:10px solid var(--signal);
+}
+h1 a{color:inherit;text-decoration:none;display:block;overflow-wrap:anywhere}
+h1 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.report > p.meta{color:var(--muted);margin:0 0 6px}
+.report > p.legend{
+  max-width:none;margin:22px 0 0;padding:12px 16px;background:var(--surface);
+  border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--muted)
+}
+
+/* ---------- Tally / filter ---------- */
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 8px}
+.tally button{
+  font:500 14px/1 var(--sans);color:var(--ink);cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);transition:background .15s,border-color .15s;
+}
+.tally button b{font-weight:700;font-variant-numeric:tabular-nums}
+.tally button[data-s="ok"]{--c:var(--ok);--cb:var(--ok-bg)}
+.tally button[data-s="err"]{--c:var(--err);--cb:var(--err-bg)}
+.tally button[data-s="warn"]{--c:var(--warn);--cb:var(--warn-bg)}
+.tally button[data-s="info"]{--c:var(--info);--cb:var(--info-bg)}
+.tally button[data-s="man"]{--c:var(--man);--cb:var(--man-bg)}
+.tally button[data-s="skip"]{--c:var(--skip);--cb:var(--skip-bg)}
+.tally button:hover{border-color:var(--c,var(--muted))}
+.tally button[aria-pressed="true"]{background:var(--cb,var(--zebra));border-color:var(--c,var(--ink));color:var(--c,var(--ink))}
+.tally .hint{align-self:center;font-size:13px;color:var(--muted);margin-left:4px}
+
+/* ---------- Section headings ---------- */
+h2{
+  font:700 clamp(22px,3vw,30px)/1.2 var(--display);letter-spacing:-.01em;
+  margin:72px 0 8px;
+}
+h3{font:600 20px/1.3 var(--sans);margin:48px 0 14px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+h2 + h3{margin-top:24px}
+hr{border:0;height:10px;margin:64px 0 0;
+  background:repeating-linear-gradient(-45deg,var(--signal) 0 14px,var(--ink) 14px 28px);border-radius:2px;opacity:.9}
+
+/* ---------- Tables ---------- */
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+.tbl table{min-width:760px}
+thead th{
+  position:sticky;top:0;z-index:1;background:var(--surface);
+  text-align:left;font-weight:600;font-size:13px;color:var(--muted);
+  padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap
+}
+td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+/* Checklist tables (№ | Item | Priority | Status | Result). Other tables keep plain columns. */
+table.checklist td:first-child{width:56px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+table.checklist td:nth-child(2){width:32%}
+table.checklist th:nth-child(3),table.checklist td:nth-child(3){width:1%;text-align:center}
+table.checklist td:nth-child(3) .prio{
+  display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:6px;
+  font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;border:1.5px solid var(--line);color:var(--muted)
+}
+table.checklist td:nth-child(3) .prio.p1{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+table.checklist th:nth-child(4),table.checklist td:nth-child(4){width:1%;text-align:center}
+table.checklist td:nth-child(4){font-size:18px;line-height:1.3}
+tr[data-s] td:first-child{box-shadow:inset 4px 0 0 var(--c)}
+tr[data-s="ok"]{--c:var(--ok);--cb:var(--ok-bg)}
+tr[data-s="err"]{--c:var(--err);--cb:var(--err-bg)}
+tr[data-s="warn"]{--c:var(--warn);--cb:var(--warn-bg)}
+tr[data-s="info"]{--c:var(--info);--cb:var(--info-bg)}
+tr[data-s="man"]{--c:var(--man);--cb:var(--man-bg)}
+tr[data-s="skip"]{--c:var(--skip);--cb:var(--skip-bg)}
+tr[data-s="err"] td,tr[data-s="warn"] td{background:transparent}
+tr[data-s="err"] td[data-status],tr[data-s="warn"] td[data-status]{background:var(--cb)}
+tr[data-s].is-hidden{display:none}
+.tbl.is-empty{display:none}
+.tbl.is-empty + .none,h3.is-empty{opacity:.4}
+
+/* ---------- Text, links, code ---------- */
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;overflow-wrap:anywhere}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--signal);outline-offset:2px;border-radius:3px}
+strong{font-weight:600}
+code{font:500 .86em/1.4 var(--mono);background:var(--code-bg);padding:.12em .38em;border-radius:4px;overflow-wrap:anywhere}
+pre{
+  background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--signal);
+  border-radius:6px;padding:18px 20px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:16px 0
+}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+figure{margin:12px 0 18px;display:inline-block;max-width:100%}
+figure img{display:block;max-width:100%;max-height:720px;width:auto;height:auto;border:1px solid #d9dde3;border-radius:6px}
+figure figcaption{font-size:12px;color:#6b7280;margin-top:4px}
+
+/* Conclusion: paragraphs and lists */
+h4{
+  display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:4px;
+  background:var(--ink);color:var(--surface);margin:10px 0 0 0;
+}
+ul{padding-left:0;list-style:none;margin:12px 0 24px}
+ul li{position:relative;padding:10px 0 10px 22px;border-bottom:1px solid var(--line)}
+ul li:last-child{border-bottom:0}
+ul li::before{content:"";position:absolute;left:4px;top:1.2em;width:7px;height:7px;background:var(--signal);border-radius:1px}
+li > strong:first-child{font-variant-numeric:tabular-nums;margin-right:2px}
+p:has(> strong:first-child + *) , p:has(> strong:first-child){margin:14px 0}
+.report > p:last-child{
+  max-width:none;margin-top:48px;padding:20px 24px;background:var(--surface);
+  border:1px solid var(--line);border-top:4px solid var(--signal);border-radius:6px
+}
+
+/* ---------- Mobile and print ---------- */
+@media (max-width:640px){
+  body{font-size:15px}
+  h3{font-size:18px}
+  .tally .hint{flex-basis:100%;margin:2px 0 0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  :root{--paper:#fff;--surface:#fff;--zebra:#fff}
+  body{font-size:11pt}
+  .tally{display:none}
+  .report{max-width:none;padding:0}
+  .tbl{overflow:visible;border-radius:0}
+  .tbl table{min-width:0}
+  thead th{position:static}
+  tr,li,pre{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  a{color:inherit}
+  tr[data-s].is-hidden{display:table-row}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main class="report">
+<!-- REPORT SECTIONS GO HERE -->
+</main>
+<script>
+(function(){
+  var map={"✅":"ok","❌":"err","⚠️":"warn","⚠":"warn","ℹ️":"info","ℹ":"info","👤":"man","⛔":"skip"};
+  var ru=/^ru|^uk/i.test(document.documentElement.lang||"");
+  var names=ru?{ok:"В порядке",err:"Ошибки",warn:"Замечания",info:"Информация",man:"Ручная проверка",skip:"Не проверено"}
+              :{ok:"OK",err:"Errors",warn:"Remarks",info:"Info",man:"Manual check",skip:"Not checked"};
+  var allLabel=ru?"Все пункты":"All items";
+  var hint=ru?"Нажмите, чтобы оставить в таблицах только эти пункты":"Click to keep only these items in the tables";
+  var order=["err","warn","man","skip","info","ok"];
+  var root=document.querySelector(".report");
+  var ps=root.querySelectorAll(":scope > p");
+  if(ps[0]) ps[0].classList.add("meta");
+  ps.forEach(function(p){ if(/^\s*(Легенда|Legend)/i.test(p.textContent)) p.classList.add("legend"); });
+
+  var counts={};
+  root.querySelectorAll("table").forEach(function(t){
+    var w=document.createElement("div"); w.className="tbl";
+    t.parentNode.insertBefore(w,t); w.appendChild(t);
+    if(!t.classList.contains("checklist")) return;
+    t.querySelectorAll("tbody tr").forEach(function(tr){
+      var c=tr.children;
+      if(c[2]){var v=c[2].textContent.trim(); if(/^\d+$/.test(v)) c[2].innerHTML='<span class="prio p'+v+'">'+v+'</span>';}
+      if(c[3]){var s=map[c[3].textContent.trim()]; if(s){tr.setAttribute("data-s",s);c[3].setAttribute("data-status","");c[3].title=names[s];counts[s]=(counts[s]||0)+1;}}
+    });
+  });
+
+  var legend=root.querySelector(".legend");
+  if(!legend || !Object.keys(counts).length) return;
+  var bar=document.createElement("div"); bar.className="tally";
+  var all=0; for(var k in counts) all+=counts[k];
+  var html='<button type="button" aria-pressed="true" data-s="all">'+allLabel+' <b>'+all+'</b></button>';
+  order.forEach(function(s){ if(counts[s]) html+='<button type="button" aria-pressed="false" data-s="'+s+'">'+names[s]+' <b>'+counts[s]+'</b></button>'; });
+  html+='<span class="hint">'+hint+'</span>';
+  bar.innerHTML=html;
+  legend.parentNode.insertBefore(bar,legend.nextSibling);
+
+  bar.addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    var s=b.getAttribute("data-s");
+    bar.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+    root.querySelectorAll("tr[data-s]").forEach(function(tr){ tr.classList.toggle("is-hidden", s!=="all" && tr.getAttribute("data-s")!==s); });
+    root.querySelectorAll(".tbl").forEach(function(w){
+      if(!w.querySelector("table.checklist")) return;
+      var vis=w.querySelectorAll("tbody tr:not(.is-hidden)").length;
+      w.classList.toggle("is-empty",vis===0);
+      var h=w.previousElementSibling; if(h && h.tagName==="H3") h.classList.toggle("is-empty",vis===0);
+    });
+  });
+})();
+</script>
+</body>
+</html>
